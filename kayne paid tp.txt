@@ -1,99 +1,3 @@
--- deobf by tenaciosus
-
--- =========================
--- Whitelist Check
--- =========================
-local Players = game:GetService("Players")
-local StarterGui = game:GetService("StarterGui")
-local UserInputService = game:GetService("UserInputService")
-local VirtualInputManager = game:GetService("VirtualInputManager")
-local TextService = game:GetService("TextService")
-
-local player = Players.LocalPlayer
-local lp = player  -- Alias for compatibility
-
-local Whitelist = {
-    "DontGetMeAngry_0",
-    "crwvingcazslips",
-    "SmtDivergent",
-    "FrostyFrost_ieatglue",
-    "SuitMeSaii",
-    "Kingcole1891",
-    "Ithinkusername",
-    "KRAZ3WRLD",
-    "24k_Jorddy",
-    "lkreserva5",
-    "Abbasm630",
-    "Lavagamer10758",
-    "Mclovinondat",
-    "Your_wifibum",
-    "Am4n_az",
-    "AltamimiX",
-    "Best_Pro06",
-    "Zeldrix_51",
-    "Noahm172",
-    "Ajaim170",
-    "sezotp",
-    "Ajaim172",
-    "stinkyboy1678",
-    "El_vieji4",
-    "uzishells",
-    "jbalt225",
-    "JOJOMAMAMAMdvdv",
-    "sab_davidbarosand",
-    "barryphooo",
-    "TRK_Savx",
-    "cutzoned",
-    "Baconduddy2",
-    "whatyoulookinathu_9",
-    "MuckyMayo",
-    "USERCREATED",
-    "Ryz3nStorage",
-    "Shsjsj3883",
-    "lirilalala6",
-    "uonarcs",
-    "Mvcross12345",
-    "6lpzi",
-    "secerttaker",
-    "Bukeylukey",
-    "stinkyboy1678",
-    "EliteYasharal",
-    "Bethpine25",
-    "iloverobloxxbox1s",
-    "MCLOVInOnDAT",
-    "Aesss192",
-    "UrbanGhostX4",
-    "FullyJayy",
-    "fortn1t3x91",
-    "HauntedCheezBurgerr",
-    "AltamimiX",
-    "JaydenPires000",
-    "jhenriique015",
-    "Deinechaiya",
-    "juiceman0712805",
-    "rditachii",
-    "imbaz1",
-    "yeyeyey366",
-    "fortnitepro098721",
-    "xcrxptz",
-    "kmdreaper",
-    "Swaggyboy15089"
-}
-
-local function isWhitelisted(name)
-    name = name:lower()
-    for _, v in ipairs(Whitelist) do
-        if name == v:lower() then
-            return true
-        end
-    end
-    return false
-end
-
-if not isWhitelisted(player.Name) and not isWhitelisted(player.DisplayName) then
-    player:Kick("Not whitelisted")
-    return
-end
 
 -- =========================
 -- Character References
@@ -549,6 +453,61 @@ DelayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
         if num then
             -- Highlight valid input with subtle color change
             if num >= minDelay and num <= maxDelay then
+                DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,255,255)  -- White
+            else
+                DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,200,200)  -- Light red for out of range
+            end
+        else
+            DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,200,200)  -- Light red for invalid
+        end
+    else
+        DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,255,255)  -- White
+    end
+end)
+
+-- Block All Button Logic
+BlockAllButton.MouseButton1Click:Connect(blockAllPlayers)
+
+-- Set delay on Enter key press in text box
+DelayTextBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        setBlockDelay()
+    end
+end)
+
+-- Also set delay when text box loses focus
+DelayTextBox.FocusLost:Connect(setBlockDelay)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+
+    if waitingForKey and input.UserInputType == Enum.UserInputType.Keyboard then
+        teleportKey = input.KeyCode
+        KeybindButton.Text = "Keybind: [" .. teleportKey.Name .. "]"
+        waitingForKey = false
+    elseif input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == teleportKey then
+        teleportAll()
+        -- Check for brainrot after teleporting (only if auto-block is enabled)
+        if autoBlockEnabled then
+            task.wait(1)
+            checkForBrainrot()
+        end
+    end
+end)
+
+-- =========================
+-- Initialize Auto-Block System
+-- =========================
+setupBrainrotDetection()
+
+-- Add a message to show auto-block is active
+print("=========================================")
+print("Teleport & Auto-Block script loaded!")
+print("Auto-Block: " .. (autoBlockEnabled and "ENABLED" or "DISABLED"))
+print("Block Delay: " .. tostring(blockDelay) .. " seconds")
+print("Valid range: " .. tostring(minDelay) .. "s - " .. tostring(maxDelay) .. "s")
+print("Ultra-compact mobile GUI with minimize button")
+print("=========================================") num >= minDelay and num <= maxDelay then
                 DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,255,255)  -- White
             else
                 DelayTextBox.BackgroundColor3 = Color3.fromRGB(255,200,200)  -- Light red for out of range
